@@ -57,16 +57,6 @@ h2{
     font-size:70px;
 }
 
-input{
-    width:220px;
-    max-width:90%;
-    padding:12px;
-    font-size:20px;
-    text-align:center;
-    border:2px solid #ddd;
-    border-radius:10px;
-}
-
 button{
     margin:6px;
     padding:12px 20px;
@@ -86,6 +76,21 @@ button:hover{
 .blue{background:#2196F3;}
 .orange{background:#FF9800;}
 .purple{background:#9C27B0;}
+
+.options{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:12px;
+    margin:15px 0;
+}
+
+.option-btn{
+    background:#2196F3;
+    min-width:100px;
+    font-size:24px;
+    padding:15px;
+}
 
 .result{
     margin-top:15px;
@@ -116,6 +121,11 @@ button:hover{
     .emoji{
         font-size:55px;
     }
+
+    .option-btn{
+        min-width:80px;
+        font-size:20px;
+    }
 }
 </style>
 </head>
@@ -130,14 +140,8 @@ button:hover{
 
     <div id="question" class="question">1 + 1 = ?</div>
 
-    <input
-        type="number"
-        id="answer"
-        placeholder="Answer">
+    <div id="additionOptions" class="options"></div>
 
-    <br><br>
-
-    <button class="green" onclick="checkAddition()">✅ Check</button>
     <button class="blue" onclick="newQuestion()">🔄 New Question</button>
     <button class="orange" onclick="readAdditionQuestion()">🔊 Read</button>
 
@@ -150,18 +154,10 @@ button:hover{
 
     <h2>🔢 What Comes After?</h2>
 
-    <div id="afterQuestion" class="question">
-        5 → ?
-    </div>
+    <div id="afterQuestion" class="question">5 → ?</div>
 
-    <input
-        type="number"
-        id="afterAnswer"
-        placeholder="Next Number">
+    <div id="afterOptions" class="options"></div>
 
-    <br><br>
-
-    <button class="green" onclick="checkAfterNumber()">✅ Check</button>
     <button class="blue" onclick="newAfterNumberQuestion()">🔄 New Number</button>
     <button class="orange" onclick="readAfterNumberQuestion()">🔊 Read</button>
 
@@ -174,18 +170,10 @@ button:hover{
 
     <h2>🔢 What Comes Before?</h2>
 
-    <div id="beforeQuestion" class="question">
-        ? ← 8
-    </div>
+    <div id="beforeQuestion" class="question">? ← 8</div>
 
-    <input
-        type="number"
-        id="beforeAnswer"
-        placeholder="Previous Number">
+    <div id="beforeOptions" class="options"></div>
 
-    <br><br>
-
-    <button class="green" onclick="checkBeforeNumber()">✅ Check</button>
     <button class="blue" onclick="newBeforeNumberQuestion()">🔄 New Number</button>
     <button class="orange" onclick="readBeforeNumberQuestion()">🔊 Read</button>
 
@@ -200,18 +188,12 @@ button:hover{
 
     <div id="emoji" class="emoji">🐱</div>
 
-    <div id="wordDisplay" class="word">
-        CAT
+    <div id="spellingQuestion" class="word">
+        Which word matches the picture?
     </div>
 
-    <input
-        type="text"
-        id="spellInput"
-        placeholder="Type the word">
+    <div id="spellOptions" class="options"></div>
 
-    <br><br>
-
-    <button class="green" onclick="checkSpelling()">✅ Check</button>
     <button class="blue" onclick="newWord()">🔄 New Word</button>
     <button class="purple" onclick="readWord()">🔊 Read</button>
 
@@ -231,29 +213,29 @@ function speak(text){
 
     speechSynthesis.cancel();
 
-    const speech = new SpeechSynthesisUtterance(text);
+    const speech=new SpeechSynthesisUtterance(text);
 
-    speech.lang = "en-US";
-    speech.rate = 0.85;
-    speech.pitch = 1.2;
+    speech.lang="en-US";
+    speech.rate=0.85;
+    speech.pitch=1.2;
 
     speechSynthesis.speak(speech);
 }
 
 // SOUNDS
 
-const audioContext =
-new (window.AudioContext || window.webkitAudioContext)();
+const audioContext=
+new(window.AudioContext||window.webkitAudioContext)();
 
 function playTone(freq,duration){
 
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
+    const osc=audioContext.createOscillator();
+    const gain=audioContext.createGain();
 
     osc.connect(gain);
     gain.connect(audioContext.destination);
 
-    osc.frequency.value = freq;
+    osc.frequency.value=freq;
 
     gain.gain.setValueAtTime(
         0.2,
@@ -263,7 +245,7 @@ function playTone(freq,duration){
     osc.start();
 
     osc.stop(
-        audioContext.currentTime + duration
+        audioContext.currentTime+duration
     );
 }
 
@@ -274,6 +256,7 @@ function playCorrectSound(){
     setTimeout(()=>{
         playTone(950,0.18);
     },150);
+
 }
 
 function playWrongSound(){
@@ -283,60 +266,97 @@ function playWrongSound(){
     setTimeout(()=>{
         playTone(180,0.2);
     },150);
+
+}
+
+function shuffle(arr){
+    return arr.sort(()=>Math.random()-0.5);
+}
+
+function createNumberOptions(correct,total=4){
+
+    let options=[correct];
+
+    while(options.length<total){
+
+        let wrong=
+        correct+
+        Math.floor(Math.random()*8)-4;
+
+        if(wrong>0 && !options.includes(wrong)){
+            options.push(wrong);
+        }
+    }
+
+    return shuffle(options);
 }
 
 // ADDITION
 
 let num1=1;
 let num2=1;
+let correctAddition=2;
 
 function newQuestion(){
 
     num1=Math.floor(Math.random()*10)+1;
     num2=Math.floor(Math.random()*10)+1;
 
-    document.getElementById("question").innerHTML=
-        num1+" + "+num2+" = ?";
+    correctAddition=num1+num2;
 
-    document.getElementById("answer").value="";
+    document.getElementById("question").innerHTML=
+    num1+" + "+num2+" = ?";
+
     document.getElementById("addResult").innerHTML="";
+
+    let html="";
+
+    createNumberOptions(correctAddition)
+    .forEach(option=>{
+
+        html+=`
+        <button class="option-btn"
+        onclick="checkAddition(${option})">
+        ${option}
+        </button>`;
+
+    });
+
+    document.getElementById(
+    "additionOptions").innerHTML=html;
 
     speak(num1+" plus "+num2);
 }
 
 function readAdditionQuestion(){
-
     speak(num1+" plus "+num2);
 }
 
-function checkAddition(){
+function checkAddition(answer){
 
-    let answer=
-    Number(document.getElementById("answer").value);
-
-    if(answer===num1+num2){
+    if(answer===correctAddition){
 
         playCorrectSound();
 
-        document.getElementById("addResult").style.color="green";
-        document.getElementById("addResult").innerHTML=
+        addResult.style.color="green";
+        addResult.innerHTML=
         "🎉 Correct! Great Job!";
 
         speak("Excellent. Correct answer.");
-    }
-    else{
+
+    }else{
 
         playWrongSound();
 
-        document.getElementById("addResult").style.color="red";
-        document.getElementById("addResult").innerHTML=
+        addResult.style.color="red";
+        addResult.innerHTML=
         "😊 Try Again";
 
         speak("Try again.");
     }
 }
 
-// WHAT COMES AFTER
+// AFTER NUMBER
 
 let afterNumber=1;
 
@@ -345,53 +365,58 @@ function newAfterNumberQuestion(){
     afterNumber=
     Math.floor(Math.random()*20)+1;
 
-    document.getElementById("afterQuestion").innerHTML=
-        afterNumber+" → ?";
+    document.getElementById(
+    "afterQuestion").innerHTML=
+    afterNumber+" → ?";
 
-    document.getElementById("afterAnswer").value="";
-    document.getElementById("afterResult").innerHTML="";
+    document.getElementById(
+    "afterResult").innerHTML="";
 
-    speak("What comes after "+afterNumber);
+    let correct=afterNumber+1;
+
+    let html="";
+
+    createNumberOptions(correct)
+    .forEach(option=>{
+
+        html+=`
+        <button class="option-btn"
+        onclick="checkAfterNumber(${option})">
+        ${option}
+        </button>`;
+    });
+
+    document.getElementById(
+    "afterOptions").innerHTML=html;
 }
 
 function readAfterNumberQuestion(){
-
     speak("What comes after "+afterNumber);
 }
 
-function checkAfterNumber(){
-
-    let answer=
-    Number(document.getElementById("afterAnswer").value);
+function checkAfterNumber(answer){
 
     if(answer===afterNumber+1){
 
         playCorrectSound();
 
-        document.getElementById("afterResult").style.color="green";
-        document.getElementById("afterResult").innerHTML=
-        "🎉 Correct!";
+        afterResult.style.color="green";
+        afterResult.innerHTML="🎉 Correct!";
 
-        speak(
-        "Excellent. " +
-        (afterNumber+1) +
-        " comes after " +
-        afterNumber
-        );
-    }
-    else{
+        speak("Excellent");
+
+    }else{
 
         playWrongSound();
 
-        document.getElementById("afterResult").style.color="red";
-        document.getElementById("afterResult").innerHTML=
-        "😊 Try Again";
+        afterResult.style.color="red";
+        afterResult.innerHTML="😊 Try Again";
 
         speak("Try again");
     }
 }
 
-// WHAT COMES BEFORE
+// BEFORE NUMBER
 
 let beforeNumber=2;
 
@@ -400,47 +425,52 @@ function newBeforeNumberQuestion(){
     beforeNumber=
     Math.floor(Math.random()*19)+2;
 
-    document.getElementById("beforeQuestion").innerHTML=
-        "? ← "+beforeNumber;
+    document.getElementById(
+    "beforeQuestion").innerHTML=
+    "? ← "+beforeNumber;
 
-    document.getElementById("beforeAnswer").value="";
-    document.getElementById("beforeResult").innerHTML="";
+    document.getElementById(
+    "beforeResult").innerHTML="";
 
-    speak("What comes before "+beforeNumber);
+    let correct=beforeNumber-1;
+
+    let html="";
+
+    createNumberOptions(correct)
+    .forEach(option=>{
+
+        html+=`
+        <button class="option-btn"
+        onclick="checkBeforeNumber(${option})">
+        ${option}
+        </button>`;
+    });
+
+    document.getElementById(
+    "beforeOptions").innerHTML=html;
 }
 
 function readBeforeNumberQuestion(){
-
     speak("What comes before "+beforeNumber);
 }
 
-function checkBeforeNumber(){
-
-    let answer=
-    Number(document.getElementById("beforeAnswer").value);
+function checkBeforeNumber(answer){
 
     if(answer===beforeNumber-1){
 
         playCorrectSound();
 
-        document.getElementById("beforeResult").style.color="green";
-        document.getElementById("beforeResult").innerHTML=
-        "🎉 Correct!";
+        beforeResult.style.color="green";
+        beforeResult.innerHTML="🎉 Correct!";
 
-        speak(
-        "Excellent. "+
-        (beforeNumber-1)+
-        " comes before "+
-        beforeNumber
-        );
-    }
-    else{
+        speak("Excellent");
+
+    }else{
 
         playWrongSound();
 
-        document.getElementById("beforeResult").style.color="red";
-        document.getElementById("beforeResult").innerHTML=
-        "😊 Try Again";
+        beforeResult.style.color="red";
+        beforeResult.innerHTML="😊 Try Again";
 
         speak("Try again");
     }
@@ -449,7 +479,6 @@ function checkBeforeNumber(){
 // SPELLING
 
 const words=[
-
 {emoji:"🐱",word:"CAT"},
 {emoji:"🐶",word:"DOG"},
 {emoji:"🐟",word:"FISH"},
@@ -460,7 +489,6 @@ const words=[
 {emoji:"☀️",word:"SUN"},
 {emoji:"🌸",word:"FLOWER"},
 {emoji:"🦋",word:"BUTTERFLY"}
-
 ];
 
 let currentWord="CAT";
@@ -472,43 +500,62 @@ function newWord(){
 
     currentWord=random.word;
 
-    document.getElementById("emoji").innerHTML=random.emoji;
-    document.getElementById("wordDisplay").innerHTML=random.word;
-    document.getElementById("spellInput").value="";
-    document.getElementById("spellResult").innerHTML="";
+    emoji.innerHTML=random.emoji;
+
+    spellResult.innerHTML="";
+
+    let choices=[currentWord];
+
+    while(choices.length<4){
+
+        let randomWord=
+        words[Math.floor(Math.random()*words.length)].word;
+
+        if(!choices.includes(randomWord)){
+            choices.push(randomWord);
+        }
+    }
+
+    choices=shuffle(choices);
+
+    let html="";
+
+    choices.forEach(word=>{
+
+        html+=`
+        <button class="option-btn"
+        onclick="checkSpelling('${word}')">
+        ${word}
+        </button>`;
+    });
+
+    spellOptions.innerHTML=html;
 
     speak(currentWord);
 }
 
 function readWord(){
-
     speak(currentWord);
 }
 
-function checkSpelling(){
+function checkSpelling(answer){
 
-    let entered=
-    document.getElementById("spellInput")
-    .value
-    .trim()
-    .toUpperCase();
-
-    if(entered===currentWord){
+    if(answer===currentWord){
 
         playCorrectSound();
 
-        document.getElementById("spellResult").style.color="green";
-        document.getElementById("spellResult").innerHTML=
+        spellResult.style.color="green";
+        spellResult.innerHTML=
         "🌟 Excellent!";
 
         speak("Excellent spelling");
-    }
-    else{
+
+    }else{
 
         playWrongSound();
 
-        document.getElementById("spellResult").style.color="red";
-        document.getElementById("spellResult").innerHTML=
+        spellResult.style.color="red";
+        spellResult.innerHTML=
         "😊 Try Again";
 
         speak("Try again");
@@ -520,8 +567,11 @@ function checkSpelling(){
 window.onload=function(){
 
     newQuestion();
+
     newAfterNumberQuestion();
+
     newBeforeNumberQuestion();
+
     newWord();
 
     setTimeout(()=>{
