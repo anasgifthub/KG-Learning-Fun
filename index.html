@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KINDERGARTEN LEARNING FUN</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Comic Sans MS',sans-serif;
+    background:linear-gradient(to bottom,#87CEFA,#FFE4E1);
+    padding:20px;
+    text-align:center;
+}
+
+h1{
+    color:#ff4081;
+    margin-bottom:20px;
+    font-size:42px;
+}
+
+.section{
+    background:white;
+    max-width:800px;
+    margin:20px auto;
+    padding:25px;
+    border-radius:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,.15);
+}
+
+h2{
+    color:#2196F3;
+    margin-bottom:15px;
+}
+
+.question{
+    font-size:40px;
+    font-weight:bold;
+    color:#333;
+    margin:15px 0;
+}
+
+.word{
+    font-size:40px;
+    font-weight:bold;
+    color:#ff5722;
+    margin:15px 0;
+}
+
+.emoji{
+    font-size:70px;
+}
+
+input{
+    width:220px;
+    max-width:90%;
+    padding:12px;
+    font-size:20px;
+    text-align:center;
+    border:2px solid #ddd;
+    border-radius:10px;
+}
+
+button{
+    margin:6px;
+    padding:12px 20px;
+    border:none;
+    border-radius:12px;
+    color:white;
+    cursor:pointer;
+    font-size:17px;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.green{background:#4CAF50;}
+.blue{background:#2196F3;}
+.orange{background:#FF9800;}
+.purple{background:#9C27B0;}
+
+.result{
+    margin-top:15px;
+    font-size:26px;
+    font-weight:bold;
+}
+
+.footer{
+    margin-top:25px;
+    color:#666;
+    font-size:14px;
+}
+
+@media(max-width:600px){
+
+    h1{
+        font-size:32px;
+    }
+
+    .question{
+        font-size:30px;
+    }
+
+    .word{
+        font-size:30px;
+    }
+
+    .emoji{
+        font-size:55px;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>🌈 KINDERGARTEN LEARNING FUN 🌈</h1>
+
+<!-- ADDITION -->
+<div class="section">
+
+    <h2>➕ Addition Practice</h2>
+
+    <div id="question" class="question">1 + 1 = ?</div>
+
+    <input
+        type="number"
+        id="answer"
+        placeholder="Answer">
+
+    <br><br>
+
+    <button class="green" onclick="checkAddition()">✅ Check</button>
+    <button class="blue" onclick="newQuestion()">🔄 New Question</button>
+    <button class="orange" onclick="readAdditionQuestion()">🔊 Read</button>
+
+    <div id="addResult" class="result"></div>
+
+</div>
+
+<!-- WHAT COMES AFTER -->
+<div class="section">
+
+    <h2>🔢 What Comes After?</h2>
+
+    <div id="afterQuestion" class="question">
+        5 → ?
+    </div>
+
+    <input
+        type="number"
+        id="afterAnswer"
+        placeholder="Next Number">
+
+    <br><br>
+
+    <button class="green" onclick="checkAfterNumber()">✅ Check</button>
+    <button class="blue" onclick="newAfterNumberQuestion()">🔄 New Number</button>
+    <button class="orange" onclick="readAfterNumberQuestion()">🔊 Read</button>
+
+    <div id="afterResult" class="result"></div>
+
+</div>
+
+<!-- WHAT COMES BEFORE -->
+<div class="section">
+
+    <h2>🔢 What Comes Before?</h2>
+
+    <div id="beforeQuestion" class="question">
+        ? ← 8
+    </div>
+
+    <input
+        type="number"
+        id="beforeAnswer"
+        placeholder="Previous Number">
+
+    <br><br>
+
+    <button class="green" onclick="checkBeforeNumber()">✅ Check</button>
+    <button class="blue" onclick="newBeforeNumberQuestion()">🔄 New Number</button>
+    <button class="orange" onclick="readBeforeNumberQuestion()">🔊 Read</button>
+
+    <div id="beforeResult" class="result"></div>
+
+</div>
+
+<!-- SPELLING -->
+<div class="section">
+
+    <h2>📚 Spelling Practice</h2>
+
+    <div id="emoji" class="emoji">🐱</div>
+
+    <div id="wordDisplay" class="word">
+        CAT
+    </div>
+
+    <input
+        type="text"
+        id="spellInput"
+        placeholder="Type the word">
+
+    <br><br>
+
+    <button class="green" onclick="checkSpelling()">✅ Check</button>
+    <button class="blue" onclick="newWord()">🔄 New Word</button>
+    <button class="purple" onclick="readWord()">🔊 Read</button>
+
+    <div id="spellResult" class="result"></div>
+
+</div>
+
+<div class="footer">
+⭐ Learn • Play • Grow ⭐
+</div>
+
+<script>
+
+// TEXT TO SPEECH
+
+function speak(text){
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = "en-US";
+    speech.rate = 0.85;
+    speech.pitch = 1.2;
+
+    speechSynthesis.speak(speech);
+}
+
+// SOUNDS
+
+const audioContext =
+new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq,duration){
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.frequency.value = freq;
+
+    gain.gain.setValueAtTime(
+        0.2,
+        audioContext.currentTime
+    );
+
+    osc.start();
+
+    osc.stop(
+        audioContext.currentTime + duration
+    );
+}
+
+function playCorrectSound(){
+
+    playTone(700,0.12);
+
+    setTimeout(()=>{
+        playTone(950,0.18);
+    },150);
+}
+
+function playWrongSound(){
+
+    playTone(250,0.2);
+
+    setTimeout(()=>{
+        playTone(180,0.2);
+    },150);
+}
+
+// ADDITION
+
+let num1=1;
+let num2=1;
+
+function newQuestion(){
+
+    num1=Math.floor(Math.random()*10)+1;
+    num2=Math.floor(Math.random()*10)+1;
+
+    document.getElementById("question").innerHTML=
+        num1+" + "+num2+" = ?";
+
+    document.getElementById("answer").value="";
+    document.getElementById("addResult").innerHTML="";
+
+    speak(num1+" plus "+num2);
+}
+
+function readAdditionQuestion(){
+
+    speak(num1+" plus "+num2);
+}
+
+function checkAddition(){
+
+    let answer=
+    Number(document.getElementById("answer").value);
+
+    if(answer===num1+num2){
+
+        playCorrectSound();
+
+        document.getElementById("addResult").style.color="green";
+        document.getElementById("addResult").innerHTML=
+        "🎉 Correct! Great Job!";
+
+        speak("Excellent. Correct answer.");
+    }
+    else{
+
+        playWrongSound();
+
+        document.getElementById("addResult").style.color="red";
+        document.getElementById("addResult").innerHTML=
+        "😊 Try Again";
+
+        speak("Try again.");
+    }
+}
+
+// WHAT COMES AFTER
+
+let afterNumber=1;
+
+function newAfterNumberQuestion(){
+
+    afterNumber=
+    Math.floor(Math.random()*20)+1;
+
+    document.getElementById("afterQuestion").innerHTML=
+        afterNumber+" → ?";
+
+    document.getElementById("afterAnswer").value="";
+    document.getElementById("afterResult").innerHTML="";
+
+    speak("What comes after "+afterNumber);
+}
+
+function readAfterNumberQuestion(){
+
+    speak("What comes after "+afterNumber);
+}
+
+function checkAfterNumber(){
+
+    let answer=
+    Number(document.getElementById("afterAnswer").value);
+
+    if(answer===afterNumber+1){
+
+        playCorrectSound();
+
+        document.getElementById("afterResult").style.color="green";
+        document.getElementById("afterResult").innerHTML=
+        "🎉 Correct!";
+
+        speak(
+        "Excellent. " +
+        (afterNumber+1) +
+        " comes after " +
+        afterNumber
+        );
+    }
+    else{
+
+        playWrongSound();
+
+        document.getElementById("afterResult").style.color="red";
+        document.getElementById("afterResult").innerHTML=
+        "😊 Try Again";
+
+        speak("Try again");
+    }
+}
+
+// WHAT COMES BEFORE
+
+let beforeNumber=2;
+
+function newBeforeNumberQuestion(){
+
+    beforeNumber=
+    Math.floor(Math.random()*19)+2;
+
+    document.getElementById("beforeQuestion").innerHTML=
+        "? ← "+beforeNumber;
+
+    document.getElementById("beforeAnswer").value="";
+    document.getElementById("beforeResult").innerHTML="";
+
+    speak("What comes before "+beforeNumber);
+}
+
+function readBeforeNumberQuestion(){
+
+    speak("What comes before "+beforeNumber);
+}
+
+function checkBeforeNumber(){
+
+    let answer=
+    Number(document.getElementById("beforeAnswer").value);
+
+    if(answer===beforeNumber-1){
+
+        playCorrectSound();
+
+        document.getElementById("beforeResult").style.color="green";
+        document.getElementById("beforeResult").innerHTML=
+        "🎉 Correct!";
+
+        speak(
+        "Excellent. "+
+        (beforeNumber-1)+
+        " comes before "+
+        beforeNumber
+        );
+    }
+    else{
+
+        playWrongSound();
+
+        document.getElementById("beforeResult").style.color="red";
+        document.getElementById("beforeResult").innerHTML=
+        "😊 Try Again";
+
+        speak("Try again");
+    }
+}
+
+// SPELLING
+
+const words=[
+
+{emoji:"🐱",word:"CAT"},
+{emoji:"🐶",word:"DOG"},
+{emoji:"🐟",word:"FISH"},
+{emoji:"🍎",word:"APPLE"},
+{emoji:"🍌",word:"BANANA"},
+{emoji:"🚗",word:"CAR"},
+{emoji:"🚌",word:"BUS"},
+{emoji:"☀️",word:"SUN"},
+{emoji:"🌸",word:"FLOWER"},
+{emoji:"🦋",word:"BUTTERFLY"}
+
+];
+
+let currentWord="CAT";
+
+function newWord(){
+
+    const random=
+    words[Math.floor(Math.random()*words.length)];
+
+    currentWord=random.word;
+
+    document.getElementById("emoji").innerHTML=random.emoji;
+    document.getElementById("wordDisplay").innerHTML=random.word;
+    document.getElementById("spellInput").value="";
+    document.getElementById("spellResult").innerHTML="";
+
+    speak(currentWord);
+}
+
+function readWord(){
+
+    speak(currentWord);
+}
+
+function checkSpelling(){
+
+    let entered=
+    document.getElementById("spellInput")
+    .value
+    .trim()
+    .toUpperCase();
+
+    if(entered===currentWord){
+
+        playCorrectSound();
+
+        document.getElementById("spellResult").style.color="green";
+        document.getElementById("spellResult").innerHTML=
+        "🌟 Excellent!";
+
+        speak("Excellent spelling");
+    }
+    else{
+
+        playWrongSound();
+
+        document.getElementById("spellResult").style.color="red";
+        document.getElementById("spellResult").innerHTML=
+        "😊 Try Again";
+
+        speak("Try again");
+    }
+}
+
+// START
+
+window.onload=function(){
+
+    newQuestion();
+    newAfterNumberQuestion();
+    newBeforeNumberQuestion();
+    newWord();
+
+    setTimeout(()=>{
+
+        speak(
+        "Welcome to KG One Learning Fun. Let's learn addition, numbers and spelling."
+        );
+
+    },500);
+
+};
+
+</script>
+
+</body>
+</html>
